@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이수특허사무소 이메일 관리 도구</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+      background: #f0f2f5;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a3a6b;
+      color: #fff;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+    header span { font-size: 0.85rem; opacity: 0.7; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 24px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a3a6b;
+      border-bottom: 2px solid #e8edf5;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+
+    /* ── Form ── */
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: start;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #555;
+      padding-top: 7px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #d0d7e3;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      background: #fafbfc;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #1a3a6b;
+      background: #fff;
+    }
+
+    textarea { resize: vertical; min-height: 60px; }
+
+    .attachment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .attachment-item input { flex: 1; }
+    .btn-icon {
+      background: none;
+      border: 1px solid #d0d7e3;
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      color: #666;
+      transition: all 0.15s;
+    }
+    .btn-icon:hover { background: #f0f2f5; }
+    .btn-icon.remove { color: #c0392b; border-color: #f0a0a0; }
+    .btn-icon.remove:hover { background: #fff0ee; }
+
+    /* ── Checklist ── */
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #e0e6f0;
+      background: #fafbfc;
+      transition: background 0.15s;
+    }
+    .check-item.done { background: #f0faf3; border-color: #b2dfc0; }
+
+    .check-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: #1a7a40;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-label {
+      flex: 1;
+      font-size: 0.87rem;
+      line-height: 1.5;
+    }
+    .check-label strong { color: #1a3a6b; }
+    .check-item.done .check-label { color: #555; text-decoration: line-through; }
+
+    .check-status {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-done    { background: #d1e7dd; color: #0a3622; }
+
+    /* ── Preview ── */
+    .preview-box {
+      background: #fafbfc;
+      border: 1px solid #d0d7e3;
+      border-radius: 6px;
+      padding: 18px 20px;
+      font-size: 0.87rem;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      min-height: 320px;
+      max-height: 480px;
+      overflow-y: auto;
+      font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+    }
+
+    .highlight { background: #fff9c4; border-radius: 3px; padding: 0 2px; }
+
+    /* ── Actions ── */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: #1a3a6b; color: #fff; }
+    .btn-primary:hover { background: #15306b; }
+    .btn-primary:disabled { background: #9aabbf; cursor: not-allowed; }
+    .btn-secondary { background: #e8edf5; color: #1a3a6b; }
+    .btn-secondary:hover { background: #d8e0ef; }
+    .btn-success { background: #1a7a40; color: #fff; }
+    .btn-success:hover { background: #155f32; }
+    .btn-success:disabled { background: #8ec4a4; cursor: not-allowed; }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    .progress-bar-bg {
+      background: #e0e6f0;
+      border-radius: 10px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1a3a6b, #1a7a40);
+      border-radius: 10px;
+      transition: width 0.3s;
+    }
+
+    /* ── Confirm modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      padding: 32px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .modal h3 { color: #1a3a6b; margin-bottom: 14px; font-size: 1.05rem; }
+    .modal p  { font-size: 0.88rem; color: #444; line-height: 1.7; margin-bottom: 20px; }
+    .modal-summary {
+      background: #f0f2f5;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 0.83rem;
+      line-height: 1.8;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: #222;
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #1a7a40; }
+    .toast.error   { background: #c0392b; }
+
+    /* ── History ── */
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      border: 1px solid #e0e6f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      line-height: 1.6;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .history-item:hover { background: #f0f4fb; }
+    .history-item .hi-date { color: #888; font-size: 0.76rem; }
+    .history-item .hi-title { font-weight: 600; color: #1a3a6b; }
+    .empty-state { color: #aaa; font-size: 0.85rem; text-align: center; padding: 20px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>이수특허사무소 이메일 관리 도구</h1>
+    <span>명세서 초안 송부 이메일 · 체크리스트 · 확인 워크플로우</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ① 변수 입력 폼 -->
+  <div class="card">
+    <h2>① 이메일 변수 입력</h2>
+    <div class="form-grid">
+
+      <div class="form-row">
+        <label>수신자</label>
+        <input id="f-recipient" type="text" placeholder="홍길동 대리 / 주식회사 OO" />
+      </div>
+
+      <div class="form-row">
+        <label>발명의 명칭</label>
+        <textarea id="f-title" rows="2" placeholder="천연물 크로마토그램 유사도 산출 시스템 및 방법"></textarea>
+      </div>
+
+      <div class="form-row">
+        <label>관리번호</label>
+        <input id="f-case-no" type="text" placeholder="P231149" />
+      </div>
+
+      <div class="form-row">
+        <label>추가 안내사항</label>
+        <textarea id="f-extra" rows="3" placeholder="(선택) 불명확한 부분, 특이사항 등 추가 안내 내용을 입력하세요."></textarea>
+      </div>
+
+      <div class="form-row">
+        <label>담당자</label>
+        <input id="f-manager" type="text" placeholder="장재용 과장" />
+      </div>
+
+      <div class="form-row">
+        <label>발송일</label>
+        <input id="f-date" type="date" />
+      </div>
+
+      <div class="form-row">
+        <label>첨부파일</label>
+        <div class="attachment-list" id="attachment-list">
+          <div class="attachment-item">
+            <input type="text" placeholder="예: P231149_명세서초안" class="att-input" />
+            <button class="btn-icon remove" onclick="removeAttachment(this)" title="삭제">✕</button>
+          </div>
+          <div class="attachment-item">
+            <input type="text" placeholder="예: information_sheet(P231149)" class="att-input" />
+            <button class="btn-icon remove" onclick="removeAttachment(this)" title="삭제">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label></label>
+        <button class="btn btn-secondary" style="width:fit-content" onclick="addAttachment()">+ 첨부파일 추가</button>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="generatePreview()">미리보기 생성</button>
+      <button class="btn btn-secondary" onclick="resetForm()">초기화</button>
+    </div>
+  </div>
+
+  <!-- ② 체크리스트 -->
+  <div class="card">
+    <h2>② 발송 전 체크리스트</h2>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>체크 진행률</span>
+        <span id="progress-text">0 / 7</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="checklist" id="checklist">
+
+      <div class="check-item" data-id="c1">
+        <input type="checkbox" onchange="updateCheck(this)" />
+        <div class="check-label"><strong>수신자 확인</strong><br/>수신자 이름 및 소속이 정확히 입력되었는지 확인</div>
+        <span class="check-status status-pending">미확인</span>
+      </div>
+
+      <div class="check-item" data-id="c2">
+        <input type="checkbox" onchange="updateCheck(this)" />
+        <div class="check-label"><strong>발명 명칭 · 관리번호 일치</strong><br/>발명 명칭과 관리번호(P번호)가 서로 일치하는지 확인</div>
+        <span class="check-status status-pending">미확인</span>
+      </div>
+
+      <div class="check-item" data-id="c3">
+        <input type="checkbox" onchange="updateCheck(this)" />
+        <div class="check-label"><strong>명세서 초안 파일 첨부</strong><br/>명세서 초안 파일이 첨부 목록에 포함되어 있는지 확인</div>
+        <span class="check-status status-pending">미확인</span>
+      </div>
+
+      <div class="check-item" data-id="c4">
+        <input type="checkbox" onchange="updateCheck(this)" />
+        <div class="check-label"><strong>Information Sheet 첨부</strong><br/>Information Sheet 파일이 첨부 목록에 포함되어 있는지 확인</div>
+        <span class="check-status status-pending">미확인</span>
+      </div>
+
+      <div class="check-item" data-id="c5">
+        <input type="checkbox" onchange="updateCheck(this)" />
+        <div class="check-label"><strong>첨부파일명 관리번호 일치</strong><br/>첨부파일명에 기재된 관리번호와 본문 관리번호 일치 여부 확인</div>
+        <span class="check-status status-pending">미확인</span>
+      </div>
+
+      <div class="check-item" data-id="c6">
+        <input type="checkbox" onchange="updateCheck(this)" />
+        <div class="check-label"><strong>담당자 정보 확인</strong><br/>담당자 이름 및 직함이 올바른지 확인</div>
+        <span class="check-status status-pending">미확인</span>
+      </div>
+
+      <div class="check-item" data-id="c7">
+        <input type="checkbox" onchange="updateCheck(this)" />
+        <div class="check-label"><strong>이메일 본문 최종 검토</strong><br/>미리보기 본문을 읽고 오탈자 및 내용 오류가 없는지 최종 확인</div>
+        <span class="check-status status-pending">미확인</span>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="resetChecklist()">체크리스트 초기화</button>
+    </div>
+  </div>
+
+  <!-- ③ 미리보기 -->
+  <div class="card">
+    <h2>③ 이메일 본문 미리보기</h2>
+    <div class="preview-box" id="preview-box">왼쪽 폼을 채우고 <strong>미리보기 생성</strong> 버튼을 눌러주세요.</div>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="copyToClipboard()">본문 복사</button>
+      <button class="btn btn-success" id="btn-confirm" onclick="openConfirmModal()" disabled>
+        ✔ 발송 확인 (최종)
+      </button>
+    </div>
+  </div>
+
+  <!-- ④ 발송 이력 -->
+  <div class="card">
+    <h2>④ 발송 이력</h2>
+    <div class="history-list" id="history-list">
+      <div class="empty-state">아직 발송 확인된 이메일이 없습니다.</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="clearHistory()">이력 초기화</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 확인 모달 -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h3>최종 발송 확인</h3>
+    <p>아래 내용으로 이메일을 발송하겠습니다. 모든 체크리스트를 확인하셨나요?</p>
+    <div class="modal-summary" id="modal-summary"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeConfirmModal()">취소</button>
+      <button class="btn btn-success" onclick="confirmSend()">확인 · 발송</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── 초기화 ───────────────────────────────────────────
+(function init() {
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  loadHistory();
+})();
+
+// ─── 첨부파일 동적 추가/삭제 ──────────────────────────
+function addAttachment() {
+  const list = document.getElementById('attachment-list');
+  const item = document.createElement('div');
+  item.className = 'attachment-item';
+  item.innerHTML = `<input type="text" placeholder="파일명 입력" class="att-input" />
+    <button class="btn-icon remove" onclick="removeAttachment(this)" title="삭제">✕</button>`;
+  list.appendChild(item);
+}
+
+function removeAttachment(btn) {
+  const list = document.getElementById('attachment-list');
+  if (list.querySelectorAll('.attachment-item').length <= 1) {
+    showToast('첨부파일은 최소 1개 이상이어야 합니다.', 'error'); return;
+  }
+  btn.closest('.attachment-item').remove();
+}
+
+// ─── 미리보기 생성 ────────────────────────────────────
+function generatePreview() {
+  const recipient = document.getElementById('f-recipient').value.trim() || '(수신자)';
+  const title     = document.getElementById('f-title').value.trim()     || '(발명 명칭)';
+  const caseNo    = document.getElementById('f-case-no').value.trim()   || '(관리번호)';
+  const extra     = document.getElementById('f-extra').value.trim();
+  const manager   = document.getElementById('f-manager').value.trim()   || '(담당자)';
+  const date      = document.getElementById('f-date').value;
+
+  const attachments = Array.from(document.querySelectorAll('.att-input'))
+    .map((el, i) => el.value.trim() || `(첨부파일 ${i+1})`)
+    .map((name, i) => `        ${i+1}. ${name}`)
+    .join('\n');
+
+  const extraBlock = extra
+    ? `\n${extra}\n`
+    : '';
+
+  const dateStr = date
+    ? new Date(date).toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric' })
+    : '';
+
+  const body =
+`안녕하세요. 이수특허사무소입니다.
+
+발명의 명칭 : ${title} (${caseNo})
+
+상기 건에 대하여 첨부와 같이 명세서 초안을 송부드리오니, 첨부된 명세서 초안의 내용을 검토하신 후 더 추가하실 내용이나 수정 사항이 있으신 경우는 해당 내용을 당소로 보내주시거나, 또는, 다른 색깔의 글씨로 명세서 내용을 수정하여 보내주시기 바랍니다.
+
+또한, 출원 절차의 진행을 위하여 함께 첨부된 information sheet의 내용을 참조하시어 해당 내용을 기재하신 후 당소로 보내주시기 바랍니다.${extraBlock}
+
+여기서, 보내주신 자료의 내용만으로 불명확한 부분에 대하여는 일단 임의로 작성된 부분이 있음을 알려드리며, 이러한 내용을 참고하시어 본 발명의 보다 구체적인 구성에 대한 자료나 의견이 있으시면 당소로 알려주시기 바랍니다.
+
+또는, 별도의 의견이나 수정사항이 없으신 경우는 그대로 출원하시겠다는 취지의 출원지시를 보내주시기 바랍니다.
+
+감사합니다.${dateStr ? '\n' + dateStr : ''}
+
+담당자 : ${manager} 드림
+
+첨부 :
+${attachments}`;
+
+  document.getElementById('preview-box').textContent = body;
+  updateSendButton();
+  showToast('미리보기가 생성되었습니다.');
+}
+
+// ─── 체크리스트 ───────────────────────────────────────
+function updateCheck(cb) {
+  const item = cb.closest('.check-item');
+  const status = item.querySelector('.check-status');
+  if (cb.checked) {
+    item.classList.add('done');
+    status.textContent = '확인';
+    status.className = 'check-status status-done';
+  } else {
+    item.classList.remove('done');
+    status.textContent = '미확인';
+    status.className = 'check-status status-pending';
+  }
+  updateProgress();
+  updateSendButton();
+}
+
+function updateProgress() {
+  const total   = document.querySelectorAll('#checklist input[type=checkbox]').length;
+  const checked = document.querySelectorAll('#checklist input[type=checkbox]:checked').length;
+  document.getElementById('progress-text').textContent = `${checked} / ${total}`;
+  document.getElementById('progress-bar').style.width  = `${Math.round(checked/total*100)}%`;
+}
+
+function resetChecklist() {
+  document.querySelectorAll('#checklist input[type=checkbox]').forEach(cb => {
+    cb.checked = false;
+    updateCheck(cb);
+  });
+}
+
+// ─── 발송 버튼 활성화 조건 ────────────────────────────
+function updateSendButton() {
+  const allChecked  = document.querySelectorAll('#checklist input[type=checkbox]:not(:checked)').length === 0;
+  const hasPreview  = document.getElementById('preview-box').textContent.trim().length > 30;
+  document.getElementById('btn-confirm').disabled = !(allChecked && hasPreview);
+}
+
+// ─── 확인 모달 ────────────────────────────────────────
+function openConfirmModal() {
+  const title  = document.getElementById('f-title').value.trim()   || '(발명 명칭)';
+  const caseNo = document.getElementById('f-case-no').value.trim() || '(관리번호)';
+  const manager= document.getElementById('f-manager').value.trim() || '(담당자)';
+  const date   = document.getElementById('f-date').value;
+  const atts   = Array.from(document.querySelectorAll('.att-input'))
+    .map(el => el.value.trim()).filter(Boolean).join(', ');
+
+  document.getElementById('modal-summary').innerHTML =
+    `<b>발명 명칭:</b> ${escHtml(title)}<br/>
+     <b>관리번호:</b> ${escHtml(caseNo)}<br/>
+     <b>담당자:</b> ${escHtml(manager)}<br/>
+     <b>발송일:</b> ${date || '-'}<br/>
+     <b>첨부파일:</b> ${escHtml(atts) || '-'}`;
+
+  document.getElementById('confirm-modal').classList.add('active');
+}
+
+function closeConfirmModal() {
+  document.getElementById('confirm-modal').classList.remove('active');
+}
+
+function confirmSend() {
+  closeConfirmModal();
+  saveHistory();
+  resetForm();
+  resetChecklist();
+  document.getElementById('preview-box').textContent = '왼쪽 폼을 채우고 미리보기 생성 버튼을 눌러주세요.';
+  showToast('발송이 확인되어 이력에 저장되었습니다.', 'success');
+}
+
+// ─── 이력 저장 ────────────────────────────────────────
+function saveHistory() {
+  const title  = document.getElementById('f-title').value.trim()   || '(발명 명칭)';
+  const caseNo = document.getElementById('f-case-no').value.trim() || '(관리번호)';
+  const manager= document.getElementById('f-manager').value.trim() || '(담당자)';
+  const date   = document.getElementById('f-date').value || new Date().toISOString().split('T')[0];
+
+  const history = getHistory();
+  history.unshift({ title, caseNo, manager, date, sent: new Date().toISOString() });
+  localStorage.setItem('email_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('email_history') || '[]'); } catch { return []; }
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const history = getHistory();
+  if (!history.length) {
+    list.innerHTML = '<div class="empty-state">아직 발송 확인된 이메일이 없습니다.</div>';
+    return;
+  }
+  list.innerHTML = history.map((h, i) =>
+    `<div class="history-item" onclick="loadFromHistory(${i})">
+      <div class="hi-date">${formatDateTime(h.sent)}</div>
+      <div class="hi-title">${escHtml(h.title)} (${escHtml(h.caseNo)})</div>
+      <div style="font-size:0.8rem;color:#666;">담당: ${escHtml(h.manager)} · 발송일: ${h.date}</div>
+    </div>`
+  ).join('');
+}
+
+function loadFromHistory(i) {
+  const h = getHistory()[i];
+  if (!h) return;
+  document.getElementById('f-title').value   = h.title;
+  document.getElementById('f-case-no').value = h.caseNo;
+  document.getElementById('f-manager').value = h.manager;
+  document.getElementById('f-date').value    = h.date;
+  showToast('이력에서 불러왔습니다.');
+}
+
+function loadHistory() { renderHistory(); }
+
+function clearHistory() {
+  if (!confirm('모든 발송 이력을 삭제하시겠습니까?')) return;
+  localStorage.removeItem('email_history');
+  renderHistory();
+}
+
+// ─── 유틸 ─────────────────────────────────────────────
+function copyToClipboard() {
+  const text = document.getElementById('preview-box').textContent;
+  if (text.length < 30) { showToast('먼저 미리보기를 생성해주세요.', 'error'); return; }
+  navigator.clipboard.writeText(text).then(() => showToast('본문이 클립보드에 복사되었습니다.', 'success'));
+}
+
+function resetForm() {
+  ['f-recipient','f-title','f-case-no','f-extra','f-manager'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  const list = document.getElementById('attachment-list');
+  list.innerHTML = `
+    <div class="attachment-item">
+      <input type="text" placeholder="예: P번호_명세서초안" class="att-input" />
+      <button class="btn-icon remove" onclick="removeAttachment(this)" title="삭제">✕</button>
+    </div>
+    <div class="attachment-item">
+      <input type="text" placeholder="예: information_sheet(P번호)" class="att-input" />
+      <button class="btn-icon remove" onclick="removeAttachment(this)" title="삭제">✕</button>
+    </div>`;
+}
+
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2800);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatDateTime(iso) {
+  return new Date(iso).toLocaleString('ko-KR', {
+    year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit'
+  });
+}
+</script>
+</body>
+</html>
